@@ -36,6 +36,26 @@ PROGRAMS.push(
     apply: "お住まいの区市町村の保育担当"
   },
   {
+    id: "tokyo-akachan-first", level: "東京都", category: "出産",
+    name: "赤ちゃんファースト（東京都出産・子育て応援事業）",
+    amount: "子ども1人 10万円相当のギフト＋2026年1月〜2027年3月生まれは3万円相当を追加（合計13万円相当）",
+    summary: "育児用品や子育てサービスと交換できるギフト。018サポートと同時に申請できます。",
+    match: p => p.pref === "東京都" && (p.pregnant || p.kids.k0_2 > 0)
+      ? "東京都在住で、出産予定または0〜2歳のお子さんがいます（出生日時点で都内在住が条件）" : null,
+    url: "https://www.fukushi.metro.tokyo.lg.jp/kodomo/shussan/tokyo_shussankosodateouen",
+    apply: "東京都（018サポートと同時申請）"
+  },
+  {
+    id: "tokyo-ikusei-teate", level: "東京都", category: "ひとり親",
+    name: "児童育成手当（育成手当）",
+    amount: "子ども1人につき 月13,500円（18歳の年度末まで）",
+    summary: "東京都のひとり親家庭などへの手当。国の児童扶養手当とは別に受け取れます。所得制限あり（扶養1人で約398万円）。",
+    match: p => p.pref === "東京都" && p.family === "single_parent" && kidsUnder18(p) > 0 && !incomeIn(p, "u900", "o900")
+      ? "東京都在住のひとり親家庭です" : null,
+    url: "https://www.single-ouen-navi.metro.tokyo.lg.jp/single-mother/",
+    apply: "お住まいの区市町村の子育て支援窓口"
+  },
+  {
     id: "tokyo-toritsudai", level: "東京都", category: "教育",
     name: "都立大学・都立高専の授業料 実質無償化",
     amount: "授業料を全額免除（年収目安910万円未満）。多子世帯は所得にかかわらず免除",

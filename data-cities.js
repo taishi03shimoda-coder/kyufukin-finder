@@ -1,4 +1,4 @@
-// 政令指定都市の独自制度（名古屋市は data-aichi.js）。
+// 政令指定都市・中核市などの独自制度（名古屋市は data-aichi.js、東京23区は data-tokyo.js）。
 // 2026年12月に各市の公式ページで確認。横浜・相模原・岡山・熊本は、国の基準を超える
 // 市独自の保育料軽減や現金給付が確認できなかったため未掲載（全国共通の案内が出る）。
 // ※金額・条件は年度で変わるため、公式ページで確認してから更新すること。
@@ -80,6 +80,36 @@ PROGRAMS.push(
     "0〜2歳の第2子以降の保育料が無料（所得・きょうだいの年齢を問わず。認可外も対象）",
     "認可外・企業主導型は、多子世帯利用給付の認定を受けて市に請求します。",
     "https://www.city.fukuoka.lg.jp/kodomo-mirai/hoiku/child/005_2_2.html"),
+
+  // ---------- 中核市など（人口の多い順に、独自制度が確認できた市） ----------
+  cityHoiku("funabashi-hoiku", "千葉県", "船橋市",
+    "第2子は保育料半額、第3子以降は無料（きょうだいの年齢・在園の有無を問わず）",
+    "国の基準では数えない、小学生以上の上の子も含めて数える船橋市独自の軽減。",
+    "https://www.city.funabashi.lg.jp/kodomo/hoiku/002/p004538.html"),
+  cityHoiku("utsunomiya-hoiku", "栃木県", "宇都宮市",
+    "0〜2歳の第2子以降の保育料が無料（所得制限なし）",
+    "同じ世帯で2人以上の子どもを育てていれば対象。一時預かりなどの第2子以降の利用料補助もあります。",
+    "https://www.city.utsunomiya.lg.jp/kosodate/kosodate/miyakosodate/nenrei/1024242/1024255.html"),
+  cityHoiku("higashiosaka-hoiku", "大阪府", "東大阪市",
+    "2歳児クラスの保育料が無料（2026年4月から、所得制限なし）。2027年4月から1歳児クラスも対象の予定",
+    "市の独自施策。市民税の申告がない場合などは対象にならないことがあります。",
+    "https://www.city.higashiosaka.lg.jp/kosodate/0000002880.html",
+    p => p.kids.k0_2 > 0),
+  cityHoiku("ichikawa-hoiku", "千葉県", "市川市",
+    "保育施設などの保育料が第1子から無料（2026年9月から、所得制限なし）",
+    "2023年からの第2子以降の無償化を、第1子にも拡大。市外の施設に通う場合も対象。",
+    "https://www.city.ichikawa.lg.jp/site/kohoichikawa/72209.html",
+    p => p.kids.k0_2 > 0),
+  {
+    id: "ichikawa-kodomo-teate", level: "市川市", category: "子育て",
+    name: "市川こども手当",
+    amount: "保育園・幼稚園などに通っていない子ども1人につき 月15,000円（2026年9月から）",
+    summary: "在宅で子育てする家庭への市独自の手当。保育料無償化の対象にならない子どもが対象です。",
+    match: p => cityIs(p, "千葉県", "市川市") && p.kids.k0_2 > 0
+      ? "市川市在住で、0〜2歳のお子さんがいます（保育園などに通っていない場合）" : null,
+    url: "https://www.city.ichikawa.lg.jp/site/kohoichikawa/72209.html",
+    apply: "市川市 子育て給付課"
+  },
 
   {
     id: "osaka-city-juku", level: "大阪市", category: "教育",
