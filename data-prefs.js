@@ -159,7 +159,7 @@ PROGRAMS.push(
     name: "長野県の保育料軽減事業",
     amount: "多子世帯・低所得世帯の3歳未満の保育料を軽減",
     summary: "長野県が市町村と連携して実施。軽減の内容は市町村で確認を。",
-    match: p => p.pref === "長野県" && p.kids.k0_2 > 0 && (allKids(p) >= 2 || lowIncome(p))
+    match: p => p.pref === "長野県" && !p.city.startsWith("長野市") && p.kids.k0_2 > 0 && (allKids(p) >= 2 || lowIncome(p))
       ? "長野県在住で、0〜2歳のお子さんがいる多子または低所得の世帯です" : null,
     url: "https://www.pref.nagano.lg.jp/kodomo-katei/hoiku/hoikuryo.html",
     apply: "お住まいの市町村の保育担当"
