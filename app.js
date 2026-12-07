@@ -5,6 +5,7 @@ const profile = {
   work: "", income: "", housing: "", flags: []
 };
 
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const radio = (name, opts, cur) => `<div class="options">${opts.map(([v, l]) =>
   `<label><input type="radio" name="${name}" value="${v}" ${cur === v ? "checked" : ""}>${l}</label>`).join("")}</div>`;
 // 全角数字（３４）も受け付ける。type=number だと全角入力が空になるので text + この関数で読む
@@ -19,12 +20,18 @@ const STEPS = [
     hint: "自治体ごとの制度を探すのに使います。",
     render: () => `<select id="pref"><option value="">都道府県を選ぶ</option>${PREFS.map(p =>
       `<option ${profile.pref === p ? "selected" : ""}>${p}</option>`).join("")}</select>
-      <p></p><input type="text" id="city" placeholder="市区町村（例：横浜市）" value="${profile.city}">`,
+      <p></p><input type="text" id="city" placeholder="市区町村（例：横浜市）" value="${esc(profile.city)}">`,
     read: () => {
       profile.pref = pref.value; profile.city = city.value.trim().replace(/\s+/g, "");
       // 「愛知県名古屋市」のように市区町村欄に県名ごと入れた場合は県名を拾う
+      // 県名を書いた場合はプルダウンより優先する（選び間違いで別の県の制度が出ないように）
       const found = PREFS.find(x => profile.city.startsWith(x));
-      if (found) { profile.pref ||= found; profile.city = profile.city.slice(found.length); }
+      if (found) { profile.pref = found; profile.city = profile.city.slice(found.length); }
+      // 「名古屋市」「世田谷区」など、都道府県が一つに決まる市区町村名だけでも進めるようにする
+      if (!profile.pref) {
+        const known = Object.keys(CITY_PREF).find(c => profile.city.startsWith(c));
+        if (known) profile.pref = CITY_PREF[known];
+      }
       return !!profile.pref;
     },
     error: "都道府県を選んでください（市区町村欄に「愛知県名古屋市」のように書いてもOKです）"
@@ -103,9 +110,10 @@ next.onclick = () => {
   }
   if (step < STEPS.length - 1) { step++; show(); } else showResults();
 };
+// 入力欄で Enter を押したら「次へ」と同じ動きにする（日本語変換の確定 Enter は除く）
+card.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.matches("input[type=text], select")) { e.preventDefault(); next.click(); } });
 back.onclick = () => { STEPS[step].read(); if (step > 0) { step--; show(); } };
 
-const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEVEL_ORDER = pr => pr.level === "国" ? 2 : pr.level === "市区町村" ? 3 : /[都道府県]$/.test(pr.level) ? 1 : 0;
 
 function showResults() {
