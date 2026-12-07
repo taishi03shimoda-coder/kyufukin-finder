@@ -76,7 +76,7 @@ const STEPS = [
   {
     title: "当てはまるものはありますか？",
     hint: "複数選べます。なければそのまま「結果を見る」へ。",
-    render: () => `<div class="options">${[["newlywed", "最近結婚した・もうすぐ結婚する"], ["ikukyu", "育休中、または取る予定"], ["income_drop", "最近、収入が大きく減った"], ["medical", "医療費が高額になっている"], ["disability", "障害のある家族がいる"], ["care", "家族を介護している"]].map(([v, l]) =>
+    render: () => `<div class="options">${[["newlywed", "最近結婚した・もうすぐ結婚する"], ["iju", "東京23区に住んでいる・通勤していて、地方へ移住を考えている"], ["ikukyu", "育休中、または取る予定"], ["income_drop", "最近、収入が大きく減った"], ["medical", "医療費が高額になっている"], ["disability", "障害のある家族がいる"], ["care", "家族を介護している"]].map(([v, l]) =>
       `<label><input type="checkbox" name="flags" value="${v}" ${profile.flags.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div>`,
     read: () => { profile.flags = [...document.querySelectorAll("input[name=flags]:checked")].map(e => e.value); return true; }
   }
@@ -105,8 +105,15 @@ next.onclick = () => {
 };
 back.onclick = () => { STEPS[step].read(); if (step > 0) { step--; show(); } };
 
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LEVEL_ORDER = pr => pr.level === "国" ? 2 : pr.level === "市区町村" ? 3 : /[都道府県]$/.test(pr.level) ? 1 : 0;
+
 function showResults() {
-  const hits = PROGRAMS.map(pr => ({ pr, why: pr.match(profile) })).filter(h => h.why);
+  let hits = PROGRAMS.map(pr => ({ pr, why: pr.match(profile) })).filter(h => h.why);
+  // 自治体の具体的な制度があれば、同じ種類の「全国共通（市区町村）」の案内は出さない
+  const covered = new Set(hits.map(h => h.pr.covers).filter(Boolean));
+  hits = hits.filter(h => !covered.has(h.pr.id))
+    .sort((a, b) => LEVEL_ORDER(a.pr) - LEVEL_ORDER(b.pr));
   const area = profile.city || profile.pref;
   const q = encodeURIComponent(`${profile.pref}${profile.city} 給付金 助成 制度`);
   document.getElementById("bar").style.width = "100%";
@@ -115,19 +122,23 @@ function showResults() {
   res.hidden = false;
   res.innerHTML = `
     <div class="summary">受け取れる可能性がある制度 <strong>${hits.length}件</strong></div>
-    ${hits.map(({ pr, why }) => `
-      <article class="result">
-        <div class="tags"><span class="tag">${pr.level}</span><span class="tag">${pr.category}</span></div>
+    ${hits.map(({ pr, why }) => {
+      const generic = pr.level === "市区町村" || pr.level === "都道府県";
+      const where = pr.level === "都道府県" ? profile.pref : area;
+      const url = typeof pr.url === "function" ? pr.url(profile) : pr.url;
+      return `
+      <article class="result${generic ? " local" : ""}">
+        <div class="tags"><span class="tag">${generic ? esc(where) : pr.level}</span><span class="tag">${pr.category}</span></div>
         <h3>${pr.name}</h3>
         <p class="amount">${pr.amount}</p>
         <p>${pr.summary}</p>
         <p class="why">該当しそうな理由：${why}<br>申請先：${pr.apply}</p>
-        <a href="${pr.url}" target="_blank" rel="noopener">公式ページで確認 →</a>
-      </article>`).join("")}
+        <a href="${esc(url)}" target="_blank" rel="noopener">${pr.level === "市区町村" ? `${esc(area)}の案内を探す →` : "公式ページで確認 →"}</a>
+      </article>`; }).join("")}
     <article class="result local">
-      <h3>${area}独自の制度も探す</h3>
-      <p>子ども医療費助成、家賃補助、移住・住宅支援など、市区町村独自の制度も多くあります。</p>
-      <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${area}の制度を検索 →</a><br>
+      <h3>${esc(area)}独自の制度も探す</h3>
+      <p>家賃補助、移住・住宅支援など、ここに載っていない市区町村独自の制度もあります。</p>
+      <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${esc(area)}の制度を検索 →</a><br>
       <a href="https://app.oss.myna.go.jp/Application/search" target="_blank" rel="noopener">マイナポータル（ぴったりサービス）で探す →</a>
     </article>
     <nav class="nav"><button class="ghost" onclick="location.reload()">最初からやり直す</button></nav>`;

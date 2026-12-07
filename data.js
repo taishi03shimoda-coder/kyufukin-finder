@@ -203,137 +203,93 @@ const PROGRAMS = [
     apply: "お住まいの地域の福祉事務所"
   },
 
-  // ---------- 都道府県の例（ここに自治体データを足していく） ----------
+  // ---------- 全国の市区町村がほぼ共通で行っている制度 ----------
+  // level「市区町村」= 内容は自治体ごとに違う。自治体の具体データがあれば covers でこちらを置き換える。
   {
-    id: "tokyo-018", level: "東京都", category: "子育て",
-    name: "018サポート",
-    amount: "0〜18歳の子ども1人につき 月5,000円（年6万円）",
-    summary: "東京都に住む0〜18歳の子どもへの給付。所得制限なし。",
-    match: p => p.pref === "東京都" && kidsUnder18(p) > 0 ? "東京都在住で18歳以下のお子さんがいます" : null,
-    url: "https://018support.metro.tokyo.lg.jp/",
-    apply: "オンライン申請（東京都）"
-  },
-
-  // ---------- 愛知県 ----------
-  {
-    id: "aichi-shiritsu-koukou", level: "愛知県", category: "教育",
-    name: "私立高校の授業料・入学金補助（愛知県）",
-    amount: "授業料 年最大45.72万円（全日制）＋入学納付金 最大20万円",
-    summary: "令和8年度から所得制限を撤廃し、県内の私立高校の授業料・入学金を実質無償化。国の就学支援金と合わせて支給されます。",
-    match: p => p.pref === "愛知県" && (p.kids.hs > 0 || p.kids.jhs > 0)
-      ? "愛知県在住で、中学生・高校生年代のお子さんがいます（私立高校に通う・進学する場合）" : null,
-    url: "https://www.pref.aichi.jp/soshiki/shigaku/koukoujugyouryoutou-oshirase.html",
-    apply: "在籍する私立高校（入学後に学校から案内）"
-  },
-
-  // ---------- 名古屋市 ----------
-  {
-    id: "nagoya-kodomo-iryou", level: "名古屋市", category: "医療",
+    id: "kodomo-iryou", level: "市区町村", category: "医療",
     name: "子ども医療費助成",
-    amount: "18歳の年度末まで、通院・入院の自己負担が無料",
-    summary: "健康保険に入っている子どもの医療費の自己負担分を市が助成。所得制限なし。",
-    match: p => inNagoya(p) && kidsUnder18(p) > 0 ? "名古屋市在住で18歳以下のお子さんがいます" : null,
-    url: "https://www.city.nagoya.jp/kodomo/kosodate/1008992/1009002/1009009.html",
-    apply: "区役所 保険年金課（出生届・転入時に手続き）"
+    amount: "子どもの通院・入院の自己負担を助成（多くの自治体で中学生〜18歳まで、無料または少額）",
+    summary: "全国すべての市区町村にある制度。対象年齢・自己負担・所得制限は自治体ごとに違います。",
+    match: p => kidsUnder18(p) > 0 ? "18歳以下のお子さんがいます" : null,
+    url: p => searchUrl(p, "子ども医療費助成"),
+    apply: "市区町村の子育て・医療の窓口（出生届・転入時に手続き）"
   },
   {
-    id: "nagoya-hoikuryou-tashi", level: "名古屋市", category: "子育て",
-    name: "保育料の多子軽減（0〜2歳）",
-    amount: "保育所等の0〜2歳クラス：第2子は半額、第3子以降は無料",
-    summary: "保育所・認定こども園に通う0〜2歳児の保育料を、きょうだいの人数に応じて軽減。",
-    match: p => inNagoya(p) && p.kids.k0_2 > 0 && allKids(p) >= 2
-      ? "名古屋市在住で、0〜2歳のお子さんを含めて子どもが2人以上います" : null,
-    url: "https://kodomokosodate.city.nagoya.jp/firstuse/cost/index.html",
-    apply: "区役所 民生子ども課"
+    id: "ninpu-kenshin", level: "市区町村", category: "出産",
+    name: "妊婦健康診査の費用助成",
+    amount: "妊婦健診 14回分程度の受診券（自治体ごとに上限額あり）",
+    summary: "妊娠届を出すと母子健康手帳と一緒に受診券がもらえます。",
+    match: p => p.pregnant ? "妊娠中・出産予定とのことです" : null,
+    url: p => searchUrl(p, "妊婦健康診査 助成"),
+    apply: "市区町村の母子保健の窓口"
   },
   {
-    id: "nagoya-hitorioya-iryou", level: "名古屋市", category: "ひとり親",
+    id: "sango-care", level: "市区町村", category: "出産",
+    name: "産後ケア事業",
+    amount: "出産後の宿泊・日帰りケアや訪問ケアを少ない自己負担で利用",
+    summary: "産後の体調や育児の不安を助産師などが支えるサービス。利用料の多くを自治体が負担します。",
+    match: p => p.pregnant || p.kids.k0_2 > 0 ? "出産予定、または0〜2歳のお子さんがいます" : null,
+    url: p => searchUrl(p, "産後ケア事業"),
+    apply: "市区町村の母子保健の窓口"
+  },
+  {
+    id: "hoiku-tashi", level: "市区町村", category: "子育て",
+    name: "保育料のきょうだい軽減",
+    amount: "0〜2歳の保育料：第2子は半額、第3子以降は無料が基本（自治体によっては第2子から無料）",
+    summary: "保育園などに通うきょうだいがいる世帯の保育料を軽減。数え方や上乗せは自治体ごとに違います。",
+    match: p => p.kids.k0_2 > 0 && allKids(p) >= 2 ? "0〜2歳のお子さんを含めて子どもが2人以上います" : null,
+    url: p => searchUrl(p, "保育料 第2子 軽減"),
+    apply: "市区町村の保育担当"
+  },
+  {
+    id: "shuugaku-enjo", level: "市区町村", category: "教育",
+    name: "就学援助",
+    amount: "学用品費・給食費・修学旅行費・入学準備金などを援助",
+    summary: "小中学生がいて所得が一定以下の家庭へ。児童扶養手当を受けている世帯は多くの自治体で対象です。",
+    match: p => (p.kids.elem + p.kids.jhs > 0) && (incomeIn(p, "u270", "u380") || p.family === "single_parent"
+      || (p.income === "u600" && allKids(p) >= 2))
+      ? "小中学生のお子さんがいて、所得が基準内の可能性があります" : null,
+    url: p => searchUrl(p, "就学援助"),
+    apply: "在籍する学校または教育委員会"
+  },
+  {
+    id: "hitorioya-iryou", level: "市区町村", category: "ひとり親",
     name: "ひとり親家庭等医療費助成",
     amount: "親と子の医療費の自己負担分を助成",
     summary: "ひとり親家庭の親子が受診したときの自己負担を助成。所得制限あり。",
-    match: p => inNagoya(p) && p.family === "single_parent" && !incomeIn(p, "u900", "o900")
-      ? "名古屋市在住のひとり親家庭です" : null,
-    url: "https://www.city.nagoya.jp/kodomo/hitorioya/1009392/1009393.html",
-    apply: "区役所 保険年金課"
+    match: p => p.family === "single_parent" && !incomeIn(p, "u900", "o900") ? "ひとり親家庭です" : null,
+    url: p => searchUrl(p, "ひとり親家庭等医療費助成"),
+    apply: "市区町村の医療・福祉の窓口"
   },
   {
-    id: "nagoya-manabi", level: "名古屋市", category: "教育",
-    name: "未来まなび応援金（就学援助）",
-    amount: "学用品費・給食費・修学旅行費・入学準備金などを援助",
-    summary: "小中学生がいて、世帯の所得が基準以下の家庭へ（例：4人世帯で総所得420万円以下）。児童扶養手当の受給世帯も対象。",
-    match: p => inNagoya(p) && (p.kids.elem + p.kids.jhs + p.kids.k3_5 > 0)
-      && (incomeIn(p, "u270", "u380", "u600") || p.family === "single_parent")
-      ? "名古屋市在住で、小中学生（または入学前）のお子さんがいて、所得が基準内の可能性があります" : null,
-    url: "https://www.city.nagoya.jp/kodomo/schools/1016760/1016781.html",
-    apply: "在籍する学校"
+    id: "shougai-iryou", level: "市区町村", category: "障害",
+    name: "障害者医療費助成",
+    amount: "重度の障害がある方の医療費の自己負担を助成",
+    summary: "身体障害者手帳・療育手帳・精神障害者保健福祉手帳の等級などで対象が決まります。",
+    match: p => has(p, "disability") ? "障害のあるご家族がいます" : null,
+    url: p => searchUrl(p, "障害者医療費助成"),
+    apply: "市区町村の障害福祉の窓口"
   },
   {
-    id: "nagoya-nyugaku-shien", level: "名古屋市", category: "教育",
-    name: "名古屋市入学支援金（高校入学時）",
-    amount: "生徒1人 7万円（返済不要）",
-    summary: "高校等に入学する中学3年生の家庭へ、入学前に支給。所得要件あり（未来まなび応援金の認定世帯は原則対象）。",
-    match: p => inNagoya(p) && p.kids.jhs > 0 && (incomeIn(p, "u270", "u380", "u600") || p.family === "single_parent")
-      ? "名古屋市在住で中学生のお子さんがいて、所得が基準内の可能性があります" : null,
-    url: "https://www.city.nagoya.jp/kodomo/schools/1016760/1016797/1036101.html",
-    apply: "中学3年生の秋ごろに申請（市の電子申請など）"
+    id: "kokuho-genmen", level: "市区町村", category: "医療",
+    name: "国民健康保険料（税）の軽減・減免",
+    amount: "所得が低い世帯は保険料の7割・5割・2割を軽減。倒産・解雇で離職した人も大きく軽減",
+    summary: "国民健康保険に入っている人で、所得が少ない・会社都合で離職した・収入が急に減った場合。",
+    match: p => ["self", "jobseeker", "none", "emp_noins"].includes(p.work) && p.age < 75
+      && (lowIncome(p) || p.work === "jobseeker" || has(p, "income_drop"))
+      ? "国民健康保険の加入者で、収入が少ない／離職／収入減のようです" : null,
+    url: p => searchUrl(p, "国民健康保険 減免"),
+    apply: "市区町村の国民健康保険の窓口"
   },
   {
-    id: "nagoya-shougakukin", level: "名古屋市", category: "教育",
-    name: "名古屋市奨学金（高校の給付型奨学金）",
-    amount: "国公立 年6万円／私立 年7.2万円（返済不要）",
-    summary: "経済的に修学が難しい高校生へ。各学年の人数枠があり、選考があります。",
-    match: p => inNagoya(p) && p.kids.hs > 0 && (incomeIn(p, "u270", "u380") || p.family === "single_parent")
-      ? "名古屋市在住で高校生のお子さんがいて、収入が少なめです" : null,
-    url: "https://www.city.nagoya.jp/kodomo/schools/1016760/1016797/1016801.html",
-    apply: "在籍する高校"
-  },
-  {
-    id: "nagoya-kekkon", level: "名古屋市", category: "結婚",
-    name: "結婚新生活支援事業",
-    amount: "夫婦ともに29歳以下 最大60万円／それ以外 最大30万円",
-    summary: "新婚世帯の住宅購入・家賃・リフォーム・引越し費用を補助。夫婦ともに39歳以下、世帯所得500万円未満など。",
-    match: p => inNagoya(p) && has(p, "newlywed") && p.age <= 39 && incomeIn(p, "u270", "u380", "u600")
-      ? "名古屋市在住で最近結婚した、39歳以下の世帯です" : null,
-    url: "https://www.city.nagoya.jp/kodomo/kodomomirai/1033682.html",
-    apply: "名古屋市電子申請（予算がなくなり次第終了）"
-  },
-  {
-    id: "nagoya-anshin-sumairu", level: "名古屋市", category: "住まい",
-    name: "子どもあんしん住まいる補助金",
-    amount: "工事費等の1/2（最大20万円）",
-    summary: "チャイルドゲート・補助錠の購入や、転落防止手すりの設置など、子どもの家庭内事故を防ぐ工事を補助。",
-    match: p => inNagoya(p) && (kidsUnder18(p) > 0 || p.pregnant) && ["own", "buying", "rent"].includes(p.housing)
-      ? "名古屋市在住で、お子さんがいる（または妊娠中の）世帯です" : null,
-    url: "https://www.city.nagoya.jp/kurashi/juutaku/1014710/1014581.html",
-    apply: "名古屋市（予算がなくなり次第終了）"
-  },
-  {
-    id: "nagoya-flat35", level: "名古屋市", category: "住まい",
-    name: "中古住宅購入の利子補給（フラット35S等）",
-    amount: "最長5年・最大50万円",
-    summary: "子育て世帯などが【フラット35】S等で良質な中古住宅を買うとき、市が利子の一部を補給。新築は対象外。",
-    match: p => inNagoya(p) && p.housing === "buying" && (kidsUnder18(p) > 0 || p.pregnant)
-      ? "名古屋市で家の購入を予定している子育て世帯です" : null,
-    url: "https://www.city.nagoya.jp/kurashi/juutaku/1014710/1014582.html",
-    apply: "名古屋市 住宅都市局"
-  },
-  {
-    id: "nagoya-kousha-yachin", level: "名古屋市", category: "住まい",
-    name: "公社賃貸住宅の子育て支援家賃減額",
-    amount: "家賃の20%を最大10年間減額",
-    summary: "子育て世帯が名古屋市住宅供給公社の賃貸住宅（40㎡以上）に新しく入居する場合。",
-    match: p => inNagoya(p) && p.housing === "rent" && (kidsUnder18(p) > 0 || p.pregnant)
-      ? "名古屋市で賃貸住まいの子育て世帯です（引っ越しを考えている場合）" : null,
-    url: "https://www.city.nagoya.jp/kurashi/juutaku/1014583/1014635/1014638.html",
-    apply: "名古屋市住宅供給公社"
-  },
-  {
-    id: "nagoya-keirou-pass", level: "名古屋市", category: "高齢者",
-    name: "敬老パス",
-    amount: "年1,000〜5,000円の負担で、市バス・地下鉄などに年730回まで乗車",
-    summary: "名古屋市に住む65歳以上の方へ。負担金は所得で3段階。",
-    match: p => inNagoya(p) && p.age >= 65 ? "名古屋市在住の65歳以上の方です" : null,
-    url: "https://www.city.nagoya.jp/kenkofukushi/page/0000009582.html",
-    apply: "区役所 福祉課・支所"
+    id: "iju-shienkin", level: "国", category: "移住",
+    name: "移住支援金（国・都道府県・市町村）",
+    amount: "1世帯 最大100万円（単身は最大60万円）＋18歳未満の子1人につき最大100万円",
+    summary: "東京23区に住んでいる・通勤している人が、東京圏の外へ移住して就職・起業などをした場合。対象の市町村が決まっています。",
+    match: p => has(p, "iju") ? "東京23区から地方への移住を考えているとのことです" : null,
+    url: "https://www.chisou.go.jp/sousei/ijyu_shienkin.html",
+    apply: "移住先の市町村"
   }
 ];
+
+const searchUrl = (p, words) => "https://www.google.com/search?q=" + encodeURIComponent(`${p.pref}${p.city} ${words}`);
