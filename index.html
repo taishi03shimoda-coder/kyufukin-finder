@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>もらえるお金チェッカー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>もらえるお金チェッカー</h1>
+  <p class="lead">いくつかの質問に答えるだけで、受け取れるかもしれない給付金・手当・補助金がわかります。</p>
+</header>
+
+<main>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <section id="card" class="card"></section>
+  <nav class="nav">
+    <button id="back" class="ghost">戻る</button>
+    <button id="next">次へ</button>
+  </nav>
+  <section id="results" hidden></section>
+</main>
+
+<footer>
+  <p>※ 表示は「可能性がある制度」の目安です。金額・条件は制度改正や所得で変わります。必ず公式ページや窓口でご確認ください。回答内容はこの端末の外に送信されません。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
