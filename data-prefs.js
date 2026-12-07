@@ -124,6 +124,26 @@ PROGRAMS.push(
 
   // ---------- 保育料（県が市町村と実施） ----------
   {
+    id: "yamagata-hoiku", level: "山形県", category: "子育て", covers: "hoiku-tashi",
+    name: "保育料無償化に向けた段階的負担軽減（山形県）",
+    amount: "0〜2歳の保育料を、所得に応じて国基準の2分の1または4分の1軽減（世帯年収 約640万円未満）",
+    summary: "山形県が市町村と連携して実施。国の基準（第2子半額・第3子以降無料）とは別に受けられます。",
+    match: p => p.pref === "山形県" && p.kids.k0_2 > 0 && incomeIn(p, "u270", "u380", "u600")
+      ? "山形県在住で、0〜2歳のお子さんがいて、世帯年収が対象の目安内です" : null,
+    url: "https://kosodate.pref.yamagata.jp/support/hoikuryo-futan-keigen",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "tokushima-hoiku", level: "徳島県", category: "子育て", covers: "hoiku-tashi",
+    name: "阿波っ子はぐくみ保育料助成事業（0〜2歳の保育料無償化）",
+    amount: "0〜2歳の保育料が第1子から無料（世帯年収 約640万円未満）。2026年度から認可外も月4.2万円まで",
+    summary: "徳島県が市町村と実施。内容は市町村によって異なることがあります。",
+    match: p => p.pref === "徳島県" && p.kids.k0_2 > 0 && incomeIn(p, "u270", "u380", "u600")
+      ? "徳島県在住で、0〜2歳のお子さんがいて、世帯年収が対象の目安内です" : null,
+    url: "https://www.pref.tokushima.lg.jp/hagukumi/purpose-search/7300646/",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
     id: "iwate-hoiku", level: "岩手県", category: "子育て", covers: "hoiku-tashi",
     name: "いわて子育て応援保育料無償化事業",
     amount: "第2子以降の3歳未満の保育料が無料（所得制限なし）",
@@ -159,7 +179,7 @@ PROGRAMS.push(
     name: "長野県の保育料軽減事業",
     amount: "多子世帯・低所得世帯の3歳未満の保育料を軽減",
     summary: "長野県が市町村と連携して実施。軽減の内容は市町村で確認を。",
-    match: p => p.pref === "長野県" && !p.city.startsWith("長野市") && p.kids.k0_2 > 0 && (allKids(p) >= 2 || lowIncome(p))
+    match: p => p.pref === "長野県" && !/^(長野市|松本市)/.test(p.city) && p.kids.k0_2 > 0 && (allKids(p) >= 2 || lowIncome(p))
       ? "長野県在住で、0〜2歳のお子さんがいる多子または低所得の世帯です" : null,
     url: "https://www.pref.nagano.lg.jp/kodomo-katei/hoiku/hoikuryo.html",
     apply: "お住まいの市町村の保育担当"
