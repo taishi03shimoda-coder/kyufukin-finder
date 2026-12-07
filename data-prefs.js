@@ -224,6 +224,26 @@ PROGRAMS.push(
     apply: "お住まいの市町村の保育担当"
   },
   {
+    id: "fukui-zaitaku", level: "福井県", category: "子育て",
+    name: "在宅育児応援手当（福井県）",
+    amount: "保育園などに通っていない0〜2歳の第2子以降1人につき 月1万円（所得制限なし）",
+    summary: "子どもが2人以上いて、3歳未満の子を家庭で育てる世帯へ。福井県の事業として各市町が支給。育児休業給付金を受けている間は対象外。",
+    match: p => p.pref === "福井県" && p.kids.k0_2 > 0 && allKids(p) >= 2
+      ? "福井県在住で、0〜2歳のお子さんを含めて子どもが2人以上います（家庭で育てている場合）" : null,
+    url: "https://www.city.fukui.lg.jp/fukusi/kosodate/sien/zaitaku-ikuji.html",
+    apply: "お住まいの市町の子育て担当（事前申請が必要）"
+  },
+  {
+    id: "hokkaido-hoiku", level: "北海道", category: "子育て", covers: "hoiku-tashi",
+    name: "第2子以降の3歳未満児の保育料無償化（道内の多くの市町村）",
+    amount: "3歳未満の第2子以降の保育料が無料（北海道が補助。2024年度は167市町村で実施）",
+    summary: "北海道の「多子世帯の保育料軽減支援事業」を使って市町村が実施。対象や条件は市町村で確認を。",
+    match: p => p.pref === "北海道" && p.kids.k0_2 > 0 && allKids(p) >= 2
+      ? "北海道在住で、0〜2歳のお子さんを含めて子どもが2人以上います" : null,
+    url: "https://www.pref.hokkaido.lg.jp/hf/kms/253631.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
     id: "iwate-hoiku", level: "岩手県", category: "子育て", covers: "hoiku-tashi",
     name: "いわて子育て応援保育料無償化事業",
     amount: "第2子以降の3歳未満の保育料が無料（所得制限なし）",
