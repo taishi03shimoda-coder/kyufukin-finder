@@ -120,7 +120,10 @@ function showResults() {
   let hits = PROGRAMS.map(pr => ({ pr, why: pr.match(profile) })).filter(h => h.why);
   // 自治体の具体的な制度があれば、同じ種類の「全国共通（市区町村）」の案内は出さない
   const covered = new Set(hits.map(h => h.pr.covers).filter(Boolean));
+  // 市区町村の制度（県の事業を使った上乗せが多い）があれば、同じ種類の都道府県の制度は出さない
+  const cityCovers = new Set(hits.filter(h => LEVEL_ORDER(h.pr) === 0).map(h => h.pr.covers).filter(Boolean));
   hits = hits.filter(h => !covered.has(h.pr.id))
+    .filter(h => !(LEVEL_ORDER(h.pr) === 1 && cityCovers.has(h.pr.covers)))
     .sort((a, b) => LEVEL_ORDER(a.pr) - LEVEL_ORDER(b.pr));
   const area = profile.city || profile.pref;
   const q = encodeURIComponent(`${profile.pref}${profile.city} 給付金 助成 制度`);

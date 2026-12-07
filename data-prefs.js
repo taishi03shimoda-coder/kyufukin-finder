@@ -144,6 +144,86 @@ PROGRAMS.push(
     apply: "お住まいの市町村の保育担当"
   },
   {
+    id: "fukui-hoiku", level: "福井県", category: "子育て", covers: "hoiku-tashi",
+    name: "第2子の保育料無償化（福井県）",
+    amount: "0〜2歳の第2子以降の保育料が無料（2024年9月から所得制限なし）",
+    summary: "福井県と市町が費用を折半して実施。第2子以降を在宅で育てる世帯への在宅育児応援手当もあります。",
+    match: p => p.pref === "福井県" && p.kids.k0_2 > 0 && allKids(p) >= 2
+      ? "福井県在住で、0〜2歳のお子さんを含めて子どもが2人以上います" : null,
+    url: "https://www.pref.fukui.lg.jp/doc/zaisei/r6_2teianriyuu.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "yamaguchi-hoiku", level: "山口県", category: "子育て", covers: "hoiku-tashi",
+    name: "第2子以降の3歳未満児の保育料無償化（山口県）",
+    amount: "3歳未満の第2子以降の保育料が無料（所得制限・同時入所の要件なし）",
+    summary: "山口県と市町の共同事業（2024年9月から）。認可外も月4.2万円まで助成。",
+    match: p => p.pref === "山口県" && p.kids.k0_2 > 0 && allKids(p) >= 2
+      ? "山口県在住で、0〜2歳のお子さんを含めて子どもが2人以上います" : null,
+    url: "https://www.pref.yamaguchi.lg.jp/soshiki/51/268787.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "tochigi-hoiku", level: "栃木県", category: "子育て", covers: "hoiku-tashi",
+    name: "第2子以降保育料等免除事業（栃木県）",
+    amount: "0〜2歳の2人目の子どもの保育料が無料（所得制限なし）",
+    summary: "栃木県が市町と実施。生計が同じ子が2人以上いる家庭の2人目が対象。",
+    match: p => p.pref === "栃木県" && p.kids.k0_2 > 0 && allKids(p) >= 2
+      ? "栃木県在住で、0〜2歳のお子さんを含めて子どもが2人以上います" : null,
+    url: "https://www.pref.tochigi.lg.jp/e06/welfare/kodomo/kosodatesoudan/shiennseido.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "oita-pref-hoiku", level: "大分県", category: "子育て", covers: "hoiku-tashi",
+    name: "3歳未満児（第2子以降）の保育料助成（大分県）",
+    amount: "3歳未満の第2子以降の保育料が無料（所得制限なし。認可外も対象）",
+    summary: "大分県独自の取り組み。12市村では第1子から無料です。",
+    match: p => p.pref === "大分県" && p.kids.k0_2 > 0 && allKids(p) >= 2
+      ? "大分県在住で、0〜2歳のお子さんを含めて子どもが2人以上います" : null,
+    url: "https://www.pref.oita.jp/soshiki/12520/kosodatessshienn.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "miyazaki-pref-hoiku", level: "宮崎県", category: "子育て", covers: "hoiku-tashi",
+    name: "第2子保育料負担軽減事業（宮崎県）",
+    amount: "0〜2歳の第2子の保育料が4分の1に（国の基準は半額）",
+    summary: "宮崎県が全市町村と連携（2025年9月から）。第1子と同時に在園している場合が対象（年収約360万円未満は年齢・同時入所を問わず）。",
+    match: p => p.pref === "宮崎県" && p.kids.k0_2 > 0 && p.kids.k0_2 + p.kids.k3_5 >= 2
+      ? "宮崎県在住で、保育園年代のきょうだいがいます" : null,
+    url: "https://www.pref.miyazaki.lg.jp/kodomo-seisaku/press/2025/09/20250902093220.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "akita-pref-hoiku", level: "秋田県", category: "子育て", covers: "hoiku-tashi",
+    name: "すこやか子育て支援事業（秋田県）",
+    amount: "0歳〜就学前の保育料を所得に応じて助成（第1子から、世帯年収 約640万円までが目安）。第2子以降は全額助成",
+    summary: "秋田県と市町村の共同事業。上乗せしている市町村もあります。",
+    match: p => p.pref === "秋田県" && p.kids.k0_2 > 0 && incomeIn(p, "u270", "u380", "u600")
+      ? "秋田県在住で、0〜2歳のお子さんがいて、世帯年収が対象の目安内です" : null,
+    url: "https://www.pref.akita.lg.jp/pages/archive/28393",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "wakayama-hoiku", level: "和歌山県", category: "子育て", covers: "hoiku-tashi",
+    name: "紀州っ子いっぱいサポート（和歌山県）",
+    amount: "0〜2歳の第2子以降の保育料が無料（第2子は年収 約360万円未満、第3子以降は所得制限なし）",
+    summary: "和歌山県と市町村が連携。実施状況は市町村によって異なります。",
+    match: p => p.pref === "和歌山県" && p.kids.k0_2 > 0 && (allKids(p) >= 3 || (allKids(p) >= 2 && lowIncome(p)))
+      ? "和歌山県在住で、0〜2歳のお子さんを含む多子世帯です" : null,
+    url: "https://www.pref.wakayama.lg.jp/prefg/040200/d00202861.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
+    id: "shimane-hoiku", level: "島根県", category: "子育て", covers: "hoiku-tashi",
+    name: "第1子・第2子保育料軽減事業（島根県）",
+    amount: "3歳未満の第1子・第2子の保育料を市町村が軽減（県が費用を負担。主に世帯年収 約470万円未満が手厚い）",
+    summary: "軽減の内容は市町村で異なります。",
+    match: p => p.pref === "島根県" && p.kids.k0_2 > 0 && incomeIn(p, "u270", "u380", "u600")
+      ? "島根県在住で、0〜2歳のお子さんがいて、世帯年収が対象の目安内です" : null,
+    url: "https://www.pref.shimane.lg.jp/education/syoushika/kosodate/hoikusho/kosodate_hutankeigen.html",
+    apply: "お住まいの市町村の保育担当"
+  },
+  {
     id: "iwate-hoiku", level: "岩手県", category: "子育て", covers: "hoiku-tashi",
     name: "いわて子育て応援保育料無償化事業",
     amount: "第2子以降の3歳未満の保育料が無料（所得制限なし）",
@@ -179,7 +259,7 @@ PROGRAMS.push(
     name: "長野県の保育料軽減事業",
     amount: "多子世帯・低所得世帯の3歳未満の保育料を軽減",
     summary: "長野県が市町村と連携して実施。軽減の内容は市町村で確認を。",
-    match: p => p.pref === "長野県" && !/^(長野市|松本市)/.test(p.city) && p.kids.k0_2 > 0 && (allKids(p) >= 2 || lowIncome(p))
+    match: p => p.pref === "長野県" && p.kids.k0_2 > 0 && (allKids(p) >= 2 || lowIncome(p))
       ? "長野県在住で、0〜2歳のお子さんがいる多子または低所得の世帯です" : null,
     url: "https://www.pref.nagano.lg.jp/kodomo-katei/hoiku/hoikuryo.html",
     apply: "お住まいの市町村の保育担当"
