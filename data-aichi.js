@@ -1,5 +1,5 @@
 // 愛知県内の市町村の独自制度。covers で全国共通の案内（data.js の市区町村レベル）を置き換える。
-const inCity = (p, name) => p.pref === "愛知県" && p.city.includes(name);
+const inCity = (p, name) => p.pref === "愛知県" && p.city.startsWith(name);
 PROGRAMS.push(
   // ---------- 名古屋市 ----------
   {
