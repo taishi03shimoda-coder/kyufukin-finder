@@ -166,6 +166,34 @@ const PROGRAMS = [
   },
   // ---------- 仕事・収入減 ----------
   {
+    id: "kougaku-kaigo", level: "国", category: "介護",
+    name: "高額介護サービス費",
+    amount: "介護サービスの自己負担が月の上限（一般的な課税世帯は世帯44,400円、住民税非課税世帯は24,600円など）を超えた分を払い戻し",
+    summary: "介護保険サービスの1か月の利用者負担が上限を超えたとき、超えた分が戻ります。医療費と合わせて高額になった場合は「高額医療・高額介護合算制度」もあります。初回は市区町村への申請が必要です。",
+    match: p => has(p, "care") ? "家族を介護しています（介護保険サービスを使っている場合）" : null,
+    url: "https://www.kaigokensaku.mhlw.go.jp/commentary/fee.html",
+    apply: "介護を受けている方がお住まいの市区町村"
+  },
+  {
+    id: "shougai-nenkin", level: "国", category: "障害",
+    name: "障害年金（障害基礎年金・障害厚生年金）",
+    amount: "障害基礎年金 1級 年1,059,125円／2級 年847,300円（2026年度・昭和31年4月2日以後生まれ）＋子の加算。会社員等だった方は障害厚生年金も",
+    summary: "病気やけがで生活や仕事に支障がある20歳以上〜65歳未満の方へ（初診日の年齢・保険料の納付要件あり）。身体障害だけでなく、うつ病・統合失調症・発達障害・がん・糖尿病なども対象になりえます。",
+    match: p => has(p, "disability") ? "障害のあるご家族がいます（20歳以上の方が対象）" : null,
+    url: "https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150514.html",
+    apply: "年金事務所・市区町村の国民年金窓口"
+  },
+  {
+    id: "tokubetsu-shougaisha", level: "国", category: "障害",
+    name: "特別障害者手当",
+    amount: "月30,450円（2026年4月から）",
+    summary: "著しく重度の障害があり、日常生活で常に特別な介護が必要な在宅の20歳以上の方へ。障害年金と併せて受け取れます。本人・扶養義務者の所得制限あり。",
+    match: p => has(p, "disability") && has(p, "care")
+      ? "障害のあるご家族を介護しています（重度で常に介護が必要な20歳以上の方が対象）" : null,
+    url: "https://www.mhlw.go.jp/bunya/shougaihoken/jidou/tokubetsu.html",
+    apply: "お住まいの市区町村"
+  },
+  {
     id: "kihon-teate", level: "国", category: "仕事",
     name: "雇用保険の基本手当（失業手当）",
     amount: "離職前賃金の約50〜80%（年齢・加入期間で日数が変動）",
@@ -182,6 +210,16 @@ const PROGRAMS = [
     match: p => ["jobseeker", "emp_noins"].includes(p.work) && p.age < 65 && ["u270", "u380"].includes(p.income)
       ? "求職中・雇用保険なしで、収入が要件の目安内です" : null,
     url: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyushokusha_shien/index.html",
+    apply: "ハローワーク"
+  },
+  {
+    id: "kyouiku-kunren", level: "国", category: "仕事",
+    name: "教育訓練給付金",
+    amount: "受講費用の20%（上限10万円）〜最大80%（専門実践：年最大64万円、最長3年で192万円）",
+    summary: "雇用保険に入っている（または離職後1年以内の）人が、厚生労働大臣指定の講座（資格・語学・ITなど）を修了すると費用の一部が戻ります。初めて使う場合は雇用保険の加入期間が原則1年以上（専門実践は2年以上）必要です。受講前にハローワークでの手続きが必要な講座もあります。",
+    match: p => ["emp_ins", "jobseeker"].includes(p.work) && p.age < 65
+      ? (p.work === "jobseeker" ? "最近離職して求職中です（離職後1年以内なら対象）" : "雇用保険に加入しています") : null,
+    url: "https://www.hellowork.mhlw.go.jp/insurance/insurance_education.html",
     apply: "ハローワーク"
   },
   {
