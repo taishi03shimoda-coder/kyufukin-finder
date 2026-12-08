@@ -343,7 +343,7 @@ const PROGRAMS = [
   {
     id: "nenkin-kyufukin", level: "国", category: "年金",
     name: "年金生活者支援給付金",
-    amount: "月 最大約5,600円（保険料納付期間などで変動）",
+    amount: "月 最大5,620円（2026年度。保険料納付期間などで変動）",
     summary: "年金を受け取っていて、所得が一定以下の方へ上乗せ支給。",
     match: p => p.age >= 65 && lowIncome(p) ? "65歳以上で、収入が少ない世帯です" : null,
     url: "https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/shienkyufukin/20190805.html",
@@ -426,6 +426,16 @@ const PROGRAMS = [
     match: p => has(p, "disability") ? "障害のあるご家族がいます" : null,
     url: p => searchUrl(p, "障害者医療費助成"),
     apply: "市区町村の障害福祉の窓口"
+  },
+  {
+    id: "bukka-kyufu", level: "市区町村", category: "生活",
+    name: "物価高騰対策の給付金（自治体ごと）",
+    amount: "自治体により 1世帯1万円・1人1万円など",
+    summary: "2026年12月時点で、国による全国一律の現金給付は決まっていません。代わりに国の交付金を使って、住民税非課税世帯や子育て世帯へ独自に給付している市区町村があります。対象・金額・申請期限は自治体ごとに違い、年末で締め切るところもあるので、お住まいの自治体の情報を確認してください。",
+    match: p => lowIncome(p) ? "収入が少ない世帯です（住民税非課税世帯向けの給付がある自治体があります）"
+      : kidsUnder18(p) > 0 && incomeIn(p, "u380") ? "子育て世帯です（子育て世帯向けの独自給付がある自治体があります）" : null,
+    url: p => searchUrl(p, "物価高騰 給付金"),
+    apply: "お住まいの市区町村"
   },
   {
     id: "kokuho-genmen", level: "市区町村", category: "医療",
