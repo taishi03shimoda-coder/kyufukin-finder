@@ -103,6 +103,15 @@ const PROGRAMS = [
     apply: "お住まいの市区町村"
   },
   {
+    id: "kyushoku", level: "国", category: "教育",
+    name: "学校給食費の負担軽減（公立小学校）",
+    amount: p => "児童1人 月5,200円を基準に給食費を国が支援（年11か月分＝年57,200円）" + (p.kids.elem > 1 ? `。小学生${p.kids.elem}人で年約${(5.72 * p.kids.elem).toFixed(1)}万円分` : ""),
+    summary: "2026年4月から、公立小学校（義務教育学校前期課程・特別支援学校小学部を含む）の給食の食材費を国が自治体に支援しています。保護者の手続きは原則不要。給食費が基準額を超える自治体では差額の負担が残る場合があります。中学校の給食費は自治体の独自施策です。",
+    match: p => p.kids.elem > 0 ? "小学生のお子さんがいます（公立小学校の場合）" : null,
+    url: "https://www.mext.go.jp/a_menu/sports/syokuiku/kyu-lighten.html",
+    apply: "手続き不要（お住まいの自治体・学校が実施）"
+  },
+  {
     id: "koukou", level: "国", category: "教育",
     name: "高等学校等就学支援金（高校の授業料支援）",
     amount: "公立 年11.88万円、私立（全日制）は上限 年45.72万円まで支給",
