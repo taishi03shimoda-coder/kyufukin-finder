@@ -105,8 +105,8 @@ const PROGRAMS = [
   {
     id: "koukou", level: "国", category: "教育",
     name: "高等学校等就学支援金（高校の授業料支援）",
-    amount: "公立は授業料相当（年11.88万円）、私立は加算あり",
-    summary: "高校生の授業料を国が支援。所得制限の撤廃・私立加算の拡充が段階的に進んでいます。",
+    amount: "公立 年11.88万円、私立（全日制）は上限 年45.72万円まで支給",
+    summary: "高校生の授業料を国が支援。2026年4月から所得制限がなくなり、私立の上限も引き上げられました（2026年3月以前からの在校生は経過措置で所得に応じた額）。",
     match: p => p.kids.hs > 0 ? "高校生年代のお子さんがいます" : null,
     url: "https://www.mext.go.jp/a_menu/shotou/mushouka/index.htm",
     apply: "在籍している高校"
@@ -129,7 +129,7 @@ const PROGRAMS = [
   {
     id: "fuyou-teate", level: "国", category: "ひとり親",
     name: "児童扶養手当",
-    amount: "子1人 月最大約4.6万円（所得・人数で変動）",
+    amount: "子1人 月最大48,050円、2人目以降1人につき最大11,350円加算（2026年4月から・所得で変動）",
     summary: "ひとり親家庭などの生活の安定のための手当。",
     match: p => p.family === "single_parent" && kidsUnder18(p) > 0 && p.income !== "o900"
       ? "ひとり親で18歳以下のお子さんがいます" : null,
@@ -138,9 +138,19 @@ const PROGRAMS = [
   },
   // ---------- 障害・医療・介護 ----------
   {
+    id: "koutou-kunren", level: "国", category: "ひとり親",
+    name: "高等職業訓練促進給付金",
+    amount: "訓練中 月10万円（住民税課税世帯は月7万500円）、最後の1年は月4万円増額＋修了時一時金",
+    summary: "ひとり親が看護師・介護福祉士・保育士・理学療法士などの資格を取るため、6か月以上養成機関に通う間の生活費を支援します。児童扶養手当を受けている（または同等の所得水準の）方が対象。受講前に市区町村への相談が必要です。",
+    match: p => p.family === "single_parent" && kidsUnder18(p) > 0 && p.income !== "o900"
+      ? "ひとり親で、18歳未満のお子さんがいます（資格取得をめざす場合）" : null,
+    url: "https://www.cfa.go.jp/policies/hitori-oya/syokugyou-kunren",
+    apply: "お住まいの市区町村（ひとり親支援の窓口）"
+  },
+  {
     id: "tokubetsu-jidou", level: "国", category: "障害",
     name: "特別児童扶養手当",
-    amount: "1級 月約5.6万円／2級 月約3.7万円",
+    amount: "1級 月58,450円／2級 月38,930円（2026年4月から）",
     summary: "障害のある20歳未満の子を育てる保護者へ。所得制限あり。",
     match: p => has(p, "disability") && allKids(p) > 0 ? "障害のあるご家族とお子さんがいます" : null,
     url: "https://www.mhlw.go.jp/bunya/shougaihoken/jidou/huyou.html",
@@ -309,6 +319,16 @@ const PROGRAMS = [
     apply: "勤務先経由でハローワーク"
   },
   // ---------- 低所得・年金 ----------
+  {
+    id: "sanzen-sango", level: "国", category: "出産",
+    name: "産前産後期間の国民年金保険料免除",
+    amount: "出産予定月の前月から4か月分（多胎は6か月分）の国民年金保険料が免除",
+    summary: "自営業・フリーランス・学生・無職などで国民年金に自分で加入している（第1号被保険者）人が出産するときに。免除された期間も保険料を納めたものとして年金額に反映されます。出産予定日の6か月前から届け出できます。国民健康保険料も同じ期間について減額されます（市区町村に届出）。",
+    match: p => p.pregnant && ["self", "student", "jobseeker", "none", "emp_noins"].includes(p.work)
+      ? "出産予定で、国民年金に自分で加入している可能性があります（会社員の扶養に入っている場合は対象外）" : null,
+    url: "https://www.nenkin.go.jp/service/kokunen/menjo/20180810.html",
+    apply: "お住まいの市区町村の国民年金窓口"
+  },
   {
     id: "nenkin-menjo", level: "国", category: "年金",
     name: "国民年金保険料の免除・納付猶予",
