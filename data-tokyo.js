@@ -17,6 +17,16 @@ PROGRAMS.push(
     apply: "千代田区 子育て推進課（区のポータルサイトからも可）"
   },
   {
+    id: "chiyoda-shussanhi", level: "千代田区", category: "出産",
+    name: "出産費用助成（千代田区独自）",
+    amount: "出産費用が出産育児一時金を上回った自己負担分を、1回の出産につき最大31万円",
+    summary: "2025年4月1日以降の出産が対象。出産日以前から区内に住み、申請時点で引き続き1年以上区内に住所があることなどが条件。領収書など支払いの分かる書類が必要なので保管しておいてください。",
+    match: p => inWard(p, "千代田区") && birthSoon(p) ? "千代田区在住で、出産予定または乳児がいます" : null,
+    url: "https://www.city.chiyoda.lg.jp/koho/kosodate/teate/shussanhiyojosei.html",
+    apply: "千代田区 子育て推進課",
+    official: true
+  },
+  {
     id: "chuo-tanjou", level: "中央区", category: "出産",
     name: "新生児誕生祝品（中央区）",
     amount: "区内共通買物・食事券 5万円分",
@@ -88,5 +98,15 @@ PROGRAMS.push(
     match: p => inWard(p, "江戸川区") && birthSoon(p) ? "江戸川区在住で、出産予定または乳児がいます" : null,
     url: "https://www.city.edogawa.tokyo.jp/e049/kosodate/kosodate/teateshien/youiku.html",
     apply: "江戸川区 子育て支援課"
+  },
+  {
+    id: "taito-shussanhi", level: "台東区", category: "出産",
+    name: "出産費用助成（台東区）",
+    amount: "出産した区民に一律5万円",
+    summary: "出産日に台東区に住民票がある産婦が対象（妊娠12週以降の流産・死産も対象）。出産後に電子申請し、申請期間は出産日から1年間。期限を過ぎると理由を問わず対象外になります。",
+    match: p => inWard(p, "台東区") && birthSoon(p) ? "台東区在住で、出産予定または乳児がいます" : null,
+    url: "https://www.city.taito.lg.jp/kosodatekyouiku/kosodate/mokutei/teate_josei/syussanhiyoujyosei.html",
+    apply: "台東区（電子申請）",
+    official: true
   }
 );
