@@ -156,6 +156,16 @@ const PROGRAMS = [
     apply: "加入している健康保険"
   },
   {
+    id: "shoubyou-teate", level: "国", category: "医療",
+    name: "傷病手当金",
+    amount: "1日あたり 標準報酬日額の約3分の2（給与のおよそ3分の2）、通算1年6か月まで",
+    summary: "会社の健康保険（協会けんぽ・健保組合・共済）に入っている人が、病気やけがで4日以上仕事を休み、給与が出ないときに受け取れます。国民健康保険には原則ありません。",
+    match: p => has(p, "medical") && ["emp_ins", "emp_noins"].includes(p.work)
+      ? "勤め先の健康保険に入っていて、医療費がかかっています（病気やけがで休む場合）" : null,
+    url: "https://www.kyoukaikenpo.or.jp/benefit/injury_and_sickness_allowance/index.html",
+    apply: "加入している健康保険（勤務先経由）"
+  },
+  {
     id: "kaigo-kyugyo", level: "国", category: "介護",
     name: "介護休業給付金",
     amount: "休業前賃金の67%（通算93日まで）",
@@ -194,12 +204,40 @@ const PROGRAMS = [
     apply: "お住まいの市区町村"
   },
   {
+    id: "kaigo-jutaku", level: "国", category: "介護",
+    name: "介護保険の住宅改修費",
+    amount: "工事費20万円まで、その9割（最大18万円。所得により8割・7割）",
+    summary: "要支援・要介護の認定を受けた方の自宅で、手すりの取付け・段差の解消・滑りにくい床・引き戸への交換・洋式便器への交換などをするときに。原則、着工前に市区町村への事前申請が必要です（ケアマネジャーに相談）。",
+    match: p => has(p, "care") ? "家族を介護しています（要支援・要介護の認定がある場合）" : null,
+    url: "https://www.mhlw.go.jp/content/12300000/001016043.pdf",
+    apply: "介護を受けている方がお住まいの市区町村"
+  },
+  {
+    id: "jiritsu-shien", level: "国", category: "障害",
+    name: "自立支援医療（精神通院医療・更生医療・育成医療）",
+    amount: "医療費の自己負担が原則1割に。さらに所得に応じた月の上限額あり",
+    summary: "うつ病などで継続して通院している人（精神通院医療）や、身体障害を軽くする手術などを受ける人（更生医療・18歳未満は育成医療）の医療費を軽くします。受給者証の有効期間は原則1年です。",
+    match: p => has(p, "disability") || has(p, "medical")
+      ? (has(p, "disability") ? "障害のあるご家族がいます" : "医療費が高額です（精神科への通院などが続いている場合）") : null,
+    url: "https://www.mhlw.go.jp/bunya/shougaihoken/jiritsushienhou04/",
+    apply: "お住まいの市区町村"
+  },
+  {
     id: "kihon-teate", level: "国", category: "仕事",
     name: "雇用保険の基本手当（失業手当）",
     amount: "離職前賃金の約50〜80%（年齢・加入期間で日数が変動）",
     summary: "離職して求職活動をしている雇用保険加入者だった人へ。",
     match: p => p.work === "jobseeker" ? "離職して求職中とのことです" : null,
     url: "https://www.hellowork.mhlw.go.jp/insurance/insurance_basicbenefit.html",
+    apply: "ハローワーク"
+  },
+  {
+    id: "saishushoku", level: "国", category: "仕事",
+    name: "再就職手当",
+    amount: "基本手当日額 × 支給残日数 × 60〜70%（例：日額4,000円・残り90日で約25万円）",
+    summary: "失業手当（基本手当）の受給資格がある人が、支給日数を3分の1以上残して安定した仕事に就いたときにまとめて受け取れます。残り日数が3分の2以上なら70%、3分の1以上なら60%。就職日の翌日から1か月以内に申請が必要です。",
+    match: p => p.work === "jobseeker" && p.age < 65 ? "求職中です（失業手当の受給資格があれば対象）" : null,
+    url: "https://www.hellowork.mhlw.go.jp/insurance/insurance_stepup.html",
     apply: "ハローワーク"
   },
   {
