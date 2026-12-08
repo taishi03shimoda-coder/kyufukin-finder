@@ -144,7 +144,7 @@ function showResults() {
         <p class="amount">${pr.amount}</p>
         <p>${pr.summary}</p>
         <p class="why">該当しそうな理由：${why}<br>申請先：${pr.apply}</p>
-        <a href="${esc(url)}" target="_blank" rel="noopener">${pr.level === "市区町村" ? `${esc(area)}の案内を探す →` : "公式ページで確認 →"}</a>
+        <a href="${esc(url)}" target="_blank" rel="noopener">${pr.level === "市区町村" && !pr.official ? `${esc(area)}の案内を探す →` : "公式ページで確認 →"}</a>
       </article>`; }).join("")}
     <article class="result local">
       <h3>${esc(area)}独自の制度も探す</h3>
