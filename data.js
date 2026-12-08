@@ -39,6 +39,8 @@ const kidsUnder18 = p => p.kids.k0_2 + p.kids.k3_5 + p.kids.elem + p.kids.jhs + 
 const allKids = p => kidsUnder18(p) + p.kids.univ;
 const has = (p, f) => p.flags.includes(f);
 const lowIncome = p => p.income === "u270";
+// みらいエコ住宅: 子育て世帯か若者夫婦世帯（どちらかが39歳以下）なら長期優良・ZEH水準も対象
+const miraiFamily = p => kidsUnder18(p) > 0 || (p.family === "couple" || has(p, "newlywed")) && p.age <= 39;
 const incomeIn = (p, ...bands) => bands.includes(p.income);
 const inNagoya = p => p.pref === "愛知県" && /名古屋/.test(p.city);
 
@@ -191,6 +193,24 @@ const PROGRAMS = [
       ? "賃貸住まいで、離職または収入が大きく減っています" : null,
     url: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
     apply: "自治体の自立相談支援機関"
+  },
+  {
+    id: "mirai-eco", level: "国", category: "住まい",
+    name: "みらいエコ住宅2026事業（新築の補助）",
+    amount: p => miraiFamily(p)
+      ? "GX志向型住宅 1戸110万円（寒冷地等125万円）、長期優良住宅 75万円（同80万円）、ZEH水準住宅 35万円（同40万円）"
+      : "GX志向型住宅 1戸110万円（寒冷地等125万円）",
+    summary: p => "省エネ性能の高い新築住宅を建てる・買う人へ。申請は施主ではなく、登録された住宅事業者（工務店・販売会社）が行います。"
+      + (miraiFamily(p)
+        ? "子育て世帯（2025年4月1日時点で18歳未満の子がいる）や若者夫婦世帯（夫婦どちらかが39歳以下）は、長期優良住宅・ZEH水準住宅も対象です。"
+        : "長期優良住宅・ZEH水準住宅は子育て世帯・若者夫婦世帯に限られ、それ以外の世帯はGX志向型住宅のみが対象です。")
+      + "受付は2026年12月31日までですが、予算上限に達し次第終了します（12月8日時点でGX志向型は予算の約8割が申請済み、ZEH水準の注文住宅は9月30日で受付終了）。2027年度の後継事業は予算要求の段階で、まだ正式発表はありません。",
+    match: p => p.housing === "buying"
+      ? (kidsUnder18(p) > 0 ? "家を建てる・買う予定で、18歳未満の子どもがいます"
+        : (p.family === "couple" || has(p, "newlywed")) && p.age <= 39 ? "家を建てる・買う予定で、39歳以下の夫婦世帯です"
+        : "家を建てる・買う予定です（GX志向型住宅が対象）") : null,
+    url: "https://mirai-eco2026.mlit.go.jp/",
+    apply: "契約する住宅事業者（工務店・ハウスメーカー・販売会社）"
   },
   {
     id: "kounenrei", level: "国", category: "仕事",
