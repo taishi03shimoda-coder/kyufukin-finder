@@ -114,6 +114,8 @@ next.onclick = () => {
 card.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.matches("input[type=text], select")) { e.preventDefault(); next.click(); } });
 back.onclick = () => { STEPS[step].read(); if (step > 0) { step--; show(); } };
 
+// 名前・金額・説明は、住んでいる自治体で変わるものは関数にできる
+const val = v => typeof v === "function" ? v(profile) : v;
 const LEVEL_ORDER = pr => pr.level === "国" ? 2 : pr.level === "市区町村" ? 3 : /[都道府県]$/.test(pr.level) ? 1 : 0;
 
 function showResults() {
@@ -140,9 +142,9 @@ function showResults() {
       return `
       <article class="result${generic ? " local" : ""}">
         <div class="tags"><span class="tag">${generic ? esc(where) : pr.level}</span><span class="tag">${pr.category}</span></div>
-        <h3>${pr.name}</h3>
-        <p class="amount">${pr.amount}</p>
-        <p>${pr.summary}</p>
+        <h3>${val(pr.name)}</h3>
+        <p class="amount">${val(pr.amount)}</p>
+        <p>${val(pr.summary)}</p>
         <p class="why">該当しそうな理由：${why}<br>申請先：${pr.apply}</p>
         <a href="${esc(url)}" target="_blank" rel="noopener">${pr.level === "市区町村" && !pr.official ? `${esc(area)}の案内を探す →` : "公式ページで確認 →"}</a>
       </article>`; }).join("")}
